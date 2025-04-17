@@ -20,11 +20,23 @@ def getVariableRegister(varName):
     else:
         return "ERROR"
 
-def getAssignmentLines(val, varName):
+def getAssignmentLinesImmediateValue(val, varName):
     global tRegister
     outputText = f"""addi $t{tRegister}, $zero, {val}
 sw $t{tRegister}, 0({getVariableRegister(varName)})"""
     tRegister += 1
+    return outputText
+
+def getAssignmentLinesVariable(varSource, varDest):
+    global tRegister
+    outputText = ""
+    registerSource = getVariableRegister(varSource)
+    outputText += f"lw $t{tRegister}, 0({registerSource})" + "\n"
+
+    tRegister += 1
+
+    registerDest = getVariableRegister(varDest)
+    outputText = f"sw $t{tRegister - 1}, 0({registerDest})" + "\n"
     return outputText
 
 f = open("program2.c", "r")
@@ -34,13 +46,25 @@ lines = f.readlines()
 outputText = ""
 
 for line in lines:
+    if line.startswith("if "):
+        _, expr = line.split("if ")
+        expr = expr.replace("(","").replace(")","").replace("{","")
+        outputText += expr
+    elif line.startswith("}"):
+        outputText += "AFTER:" +"\n"
+    #int declarations
     if line.startswith("int "):
         _, var = line.split()
         var = var.strip(";")
         outputText += getInstructionLine(var) + "\n"
-    elif "= " in line:
+    #int assignments
+    elif "=" in line:
         varName, _, val = line.split()
-        outputText += getAssignmentLines(val, varName) + "\n"
+        val  = val.strip(";")
+        if val.isdigit():
+            outputText += getAssignmentLinesImmediateValue(val, varName) + "\n"
+        else:
+            outputText += getAssignmentLinesVariable(val, varName) + "\n"
     else:
         pass
 
