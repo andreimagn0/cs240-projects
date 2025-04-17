@@ -1,31 +1,33 @@
 memoryAddress = 5000
 tRegister = 0
+vars = dict()
 
-def getInstructionLine():
+def getInstructionLine(varName):
     global memoryAddress, tRegister
-    returnText = f"addi $, $t{tRegister}, {memoryAddress}"
+    tRegisterName = f"$t{tRegister}"
+    setVariableRegister(varName, tRegisterName)
+    returnText = f"addi, {tRegisterName}, $zero, {memoryAddress}"
     tRegister += 1
     memoryAddress += 4
     return returnText
 
+def setVariableRegister(varName, tRegister):
+    vars[varName] = tRegister
+
 def getVariableRegister(varName):
-    if varName == "a":
-        return "$t0"
-    elif varName == "b":
-        return "$t1"
-    elif varName == "c":
-        return "$t2"
+    if varName in vars:
+        return vars[varName]
     else:
         return "ERROR"
 
 def getAssignmentLines(val, varName):
     global tRegister
-    outputText = f"""addi $t {tRegister}, $zero, {val}
+    outputText = f"""addi $t{tRegister}, $zero, {val}
 sw $t{tRegister}, 0({getVariableRegister(varName)})"""
     tRegister += 1
     return outputText
 
-f = open("program1.c", "r")
+f = open("program2.c", "r")
 
 lines = f.readlines()
 
@@ -34,7 +36,8 @@ outputText = ""
 for line in lines:
     if line.startswith("int "):
         _, var = line.split()
-        outputText += getInstructionLine()
+        var = var.strip(";")
+        outputText += getInstructionLine(var) + "\n"
     elif "= " in line:
         varName, _, val = line.split()
         outputText += getAssignmentLines(val, varName) + "\n"
