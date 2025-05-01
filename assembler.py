@@ -3,16 +3,29 @@ import os
 
 
 op_codes = {
-    "add": "aaaaaa",
-    "sub": "aaaaaa",
-    "and:": "aaaaaa",
-    "or:": "aaaaaa",
-    "slt": "aaaaaa",
-    "lw": "baaabb",
-    "sw": "bababb",
-    "beq": "bbbabb",
-    "bne": "bbbabb",
+    "sw": "AAAAA",
+    "lw": "AAAAB",
+    "add": "AAABA",
+    "addi": "AAABB",
+    "bne": "AABAA",
+    "beq": "AABAB",
+    "sub": "AABBA",
+    "mult": "AABBB",
+    "div": "ABAAA",
+    "jump": "ABAAB",
+    "li": "ABABA",
+    "mod": "ABABB",
+    "print": "ABBAA",
+    "compzero": "ABBAB",
+    "compnotzero": "ABBBA",
+    "outputstr": "ABBBB",
+    "resetreg": "BAAAA",
+    "incr": "BAAAB",
+    "loop": "BAABA",
+    "checkdiv": "BAABB",
+    "exit": "BABAA"
 }
+
 func_codes = {
     "add": "baaaaa",
     "sub": "baaaba",
@@ -21,74 +34,82 @@ func_codes = {
     "slt": "bababa",
 }
 registers = {
-    "$zero": "00000",
-    "$t1": "01001",
-    "$t2": "01010",
-    "$t3": "01011",
-    "$t4": "01100",
-    "$t5": "01101",
-    "$t6": "01110",
-    "$t7": "01111",
-    "$s0": "10000",
-    "$s1": "10001",
-    "$s2": "10010",
-    "$s3": "10011",
-    "$s4": "10100",
-    "$s5": "10101",
-    "$s6": "10110",
-    "$s7": "10111",
+    "P0": "AAAA",
+    "P1": "AAAB",
+    "P2": "AABA",
+    "P3": "AABB",
+    "P4": "ABAA",
+    "P5": "ABAB",
+    "P6": "ABBA",
+    "P7": "ABBB",
+    "P8": "BAAA",
+    "P9": "BAAB",
+    "P10": "BABA",
+    "P11": "BABB",
+    "P12": "BBAA",
+    "P13": "BBAB",
+    "P14": "BBBA",
+    "P15": "BBBB"
 }
 shift_logic_amount = "00000"
 
 
 def interpret_line(mips_file: str):
-    input_file = open(mips_file, "r")
-    output_file = open("program1.bin", "w")
-    for instruction in input_file:
-        bin = assemble(instruction)
-        output_file.write(bin)
+    with open(mips_file, "r") as input_file, open("program1.bin", "w") as output_file:
+        for instruction in input_file:
+            bin_code = assemble(instruction)
+            if bin_code:
+                output_file.write(bin_code + "\n")
 
 
 def assemble(line):
-    line = line.split("#")[0].strip()
+    line = line.split("#")[0].strip()  # Remove comments and whitespace
 
     if not line:
-        return
+        return None  # Skip empty lines
 
     parts = line.split(" ")
     op_code = parts[0]
 
-    if op_code in func_codes:
-        rd, rs, rt = (
-            parts[1].replace(",", ""),
-            parts[2].replace(",", ""),
-            parts[3].replace(",", ""),
-        )
-        return (
-            op_codes[op_code]
-            + registers[rs]
-            + registers[rt]
-            + registers[rd]
-            + shift_logic_amount
-            + func_codes[op_code]
-        )
-    if op_code in ["lw", "sw", "beq"]:
-        if op_code == "lw" or op_code == "sw":
-            rt = parts[1].replace(",", "")
-            offset, rs = parts[2].replace(")", "").split("(")
-            offset_bin = bin(int(offset)).replace("0b", "").zfill(16)
-            return op_codes[op_code] + registers[rs] + registers[rt] + offset_bin
-        else:
-            rs, rt, offset = (
+    if op_code not in op_codes:
+        raise ValueError(f"Unknown opcode: {op_code}")
+
+    try:
+        if op_code in func_codes:  # R-type instructions
+            rd, rs, rt = (
                 parts[1].replace(",", ""),
                 parts[2].replace(",", ""),
                 parts[3].replace(",", ""),
             )
-            offset_bin = bin(int(offset)).replace("0b", "").zfill(16)
-            return op_codes[op_code] + registers[rs] + registers[rt] + offset_bin
+            return (
+                op_codes[op_code]
+                + registers[rs]
+                + registers[rt]
+                + registers[rd]
+                + shift_logic_amount
+                + func_codes[op_code]
+            )
+        elif op_code in ["lw", "sw", "beq", "bne"]:  # I-type instructions
+            if op_code in ["lw", "sw"]:
+                rt = parts[1].replace(",", "")
+                offset, rs = parts[2].replace(")", "").split("(")
+                offset_bin = bin(int(offset)).replace("0b", "").zfill(16)
+                return op_codes[op_code] + registers[rs] + registers[rt] + offset_bin
+            else:  # beq or similar
+                rs, rt, offset = (
+                    parts[1].replace(",", ""),
+                    parts[2].replace(",", ""),
+                    parts[3].replace(",", ""),
+                )
+                offset_bin = bin(int(offset)).replace("0b", "").zfill(16)
+                return op_codes[op_code] + registers[rs] + registers[rt] + offset_bin
+        else:
+            raise ValueError(f"Unsupported instruction type: {op_code}")
+    except KeyError as e:
+        raise ValueError(f"Invalid register or syntax in line: {line}") from e
 
 
 if __name__ == "__main__":
     # mips_file = sys.argv[1]
-    mips_file = "program1.mips"
+    mips_file = "program1.txt"
     interpret_line(mips_file)
