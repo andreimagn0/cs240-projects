@@ -1,0 +1,1 @@
+addi P1, P2, AAAAAAAAAB

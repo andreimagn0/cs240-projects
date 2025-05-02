@@ -1,2 +1,1 @@
-add P1, P2, P3
-beq P6, P7, 12
+addi P1, P2, 1

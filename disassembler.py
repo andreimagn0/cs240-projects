@@ -1,87 +1,124 @@
 import sys
 
+# R-type (all share the same opcode)
+r_type_opcode = "AAABAA"
 
-op_codes = {
-    "000000": "add",
-    "000000": "sub",
-    "000000": "and",
-    "000000": "or",
-    "000000": "slt",
-    "100011": "lw",
-    "101011": "sw",
-    "000100": "beq",
-    "000101": "bne",
-}
+# func codes (A/B format as keys)
 func_codes = {
-    "100000": "add",
-    "100010": "sub",
-    "100100": "and",
-    "100101": "or",
-    "101010": "slt",
-}
-registers = {
-    "00000": "$zero",
-    "01001": "$t1",
-    "01010": "$t2",
-    "01011": "$t3",
-    "01100": "$t4",
-    "01101": "$t5",
-    "01110": "$t6",
-    "01111": "$t7",
-    "10000": "$s0",
-    "10001": "$s1",
-    "10010": "$s2",
-    "10011": "$s3",
-    "10100": "$s4",
-    "10101": "$s5",
-    "10110": "$s6",
-    "10111": "$s7",
+    "BAAAAA": "add",
+    "BAAABA": "sub",
+    "BAABAA": "and",
+    "BAABAB": "or",
+    "BABABA": "slt",
+    "BABABB": "mult",
+    "BABBAA": "div"
 }
 
+# opcode map (A/B format as keys)
+op_codes = {
+    "AAAAAA": "sw",
+    "AAAAAB": "lw",
+    "AAABAB": "addi",
+    "AABAAB": "bne",
+    "AABABA": "beq",
+    "ABABAA": "li",
+    "ABABAB": "mod",
+    "ABBAAA": "print",
+    "ABBABA": "compzero",
+    "ABBBAA": "compnotzero",
+    "ABBABB": "outputstr",
+    "BAAAAA": "resetreg",
+    "BAAABA": "incr",
+    "BAABAA": "loop",
+    "BAABAB": "checkdiv",
+    "ABAABA": "jump",
+    "BABAAB": "exit"
+}
+
+# register map (A/B format as keys)
+registers = {
+    "AAAA": "P0",
+    "AAAB": "P1",
+    "AABA": "P2",
+    "AABB": "P3",
+    "ABAA": "P4",
+    "ABAB": "P5",
+    "ABBA": "P6",
+    "ABBB": "P7",
+    "BAAA": "P8",
+    "BAAB": "P9",
+    "BABA": "P10",
+    "BABB": "P11",
+    "BBAA": "P12",
+    "BBAB": "P13",
+    "BBBA": "P14",
+    "BBBB": "P15"
+}
+
+def ab_to_int(ab_str):
+    """Convert A/B string to integer."""
+    binary = ab_str.replace("A", "0").replace("B", "1")
+    return int(binary, 2)
 
 def handle_lines(bin_file: str):
-    input_file = open(bin_file, "r")
-    line = input_file.readlines()[0].strip()
-    mips_instructions = bin_to_mips(line)
-    output_file = open("BACK_TO_MIPS.txt", "w")
-    for instruction in mips_instructions:
-        output_file.write(instruction)
-        output_file.write("\n")
+    with open(bin_file, "r") as input_file:
+        lines = input_file.readlines()
 
+    mips_instructions = []
+    for line in lines:
+        line = line.strip()
+        mips_instructions.extend(bin_to_mips(line))
+
+    with open("BACK_TO_MIPS.txt", "w") as output_file:
+        for instruction in mips_instructions:
+            output_file.write(instruction + "\n")
 
 def bin_to_mips(line):
     mips = []
-    bit_string = ""
-    for i in range(0, len(line)):
-        bit_string += line[i]
-        if len(bit_string) == 32:
-            op_code = bit_string[0:6]
-            print(op_code)
-            if op_code == "000000":
-                rs, rt, rd, shift, func_code = (
-                    bit_string[6:11],
-                    bit_string[11:16],
-                    bit_string[16:21],
-                    bit_string[21:26],
-                    bit_string[26:32],
-                )
-                mips.append(
-                    f"{func_codes[func_code]} {registers[rd]}, {registers[rs]}, {registers[rt]}"
-                )
-            elif op_code in ["100011", "101011"]:
-                rs, rt, offset = bit_string[6:11], bit_string[11:16], bit_string[16:32]
-                mips.append(
-                    f"{op_codes[op_code]} {registers[rt]}, {int(offset, 2)}({registers[rs]})"
-                )
-            else:
-                rs, rt, offset = bit_string[6:11], bit_string[11:16], bit_string[16:32]
-                mips.append(
-                    f"{op_codes[op_code]} {registers[rs]}, {registers[rt]}, {int(offset, 2)}"
-                )
+    for i in range(0, len(line), 24):
+        bit_string = line[i:i+24]
+        if len(bit_string) != 24:
+            continue
 
-            bit_string = ""
+        opcode = bit_string[0:6]
+
+        # R-Type
+        if opcode == r_type_opcode:
+            rs = bit_string[6:10]
+            rt = bit_string[10:14]
+            rd = bit_string[14:18]
+            func_code = bit_string[18:24]
+            instr = func_codes.get(func_code, "UNKNOWN_FUNC")
+            mips.append(f"{instr} {registers[rd]}, {registers[rs]}, {registers[rt]}")
+
+        # J-Type
+        elif opcode in ["ABAABA", "BABAAB"]:
+            address = bit_string[6:24]
+            mips.append(f"{op_codes[opcode]} {address}")
+
+        # I-Type
+        elif opcode in op_codes:
+            instr = op_codes[opcode]
+            rs = bit_string[6:10]
+            rt = bit_string[10:14]
+            imm = bit_string[14:24]
+
+            # Single-register instructions
+            if instr in ["print", "resetreg", "incr", "compzero", "compnotzero", "outputstr", "loop", "checkdiv"]:
+                mips.append(f"{instr} {registers[rt]}")
+            # Memory format
+            elif instr in ["lw", "sw"]:
+                mips.append(f"{instr} {registers[rt]}, {imm}({registers[rs]})")
+            # Standard I-type
+            else:
+                mips.append(f"{instr} {registers[rt]}, {registers[rs]}, {imm}")
+        else:
+            mips.append(f"UNKNOWN_OPCODE {opcode}")
+
     return mips
 
-
 if __name__ == "__main__":
-    handle_lines(sys.argv[0])
+    if len(sys.argv) < 2:
+        print("Usage: python disassembler.py program1.bin")
+    else:
+        handle_lines(sys.argv[1])
