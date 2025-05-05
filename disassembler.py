@@ -94,7 +94,7 @@ def bin_to_mips(line):
         # J-Type
         elif opcode in ["ABAABA", "BABAAB"]:
             address = bit_string[6:24]
-            mips.append(f"{op_codes[opcode]} {address}")
+            mips.append(f"{op_codes[opcode]} {ab_to_int(address)}")  # Show decimal address
 
         # I-Type
         elif opcode in op_codes:
@@ -102,16 +102,19 @@ def bin_to_mips(line):
             rs = bit_string[6:10]
             rt = bit_string[10:14]
             imm = bit_string[14:24]
+            imm_val = ab_to_int(imm)
 
             # Single-register instructions
             if instr in ["print", "resetreg", "incr", "compzero", "compnotzero", "outputstr", "loop", "checkdiv"]:
                 mips.append(f"{instr} {registers[rt]}")
+
             # Memory format
             elif instr in ["lw", "sw"]:
-                mips.append(f"{instr} {registers[rt]}, {imm}({registers[rs]})")
+                mips.append(f"{instr} {registers[rt]}, {imm_val}({registers[rs]})")
+
             # Standard I-type
             else:
-                mips.append(f"{instr} {registers[rt]}, {registers[rs]}, {imm}")
+                mips.append(f"{instr} {registers[rt]}, {registers[rs]}, {imm_val}")
         else:
             mips.append(f"UNKNOWN_OPCODE {opcode}")
 
