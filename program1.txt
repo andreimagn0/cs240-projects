@@ -1,1 +1,4 @@
-addi P1, P2, 1
+add P1, P2, P3
+addi P1, P2, 4
+sw P1, 4(P2)
+lw P0, 2(P1)
