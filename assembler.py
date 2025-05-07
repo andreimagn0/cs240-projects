@@ -68,12 +68,6 @@ registers = {
 }
 
 
-<<<<<<< HEAD
-def interpret_line(mips_file: str):
-    with open(mips_file, "r") as input_file, open("program1.bin", "w") as output_file:
-        for instruction in input_file:
-            bin_code = assemble(instruction)
-=======
 shift_logic_amount = "AAAAA"
 
 def interpret_line(mips_file: str):
@@ -106,9 +100,10 @@ def interpret_line(mips_file: str):
             if not clean or ":" in clean:
                 continue
             bin_code = assemble(clean, pc, labels)
->>>>>>> 69ed584... WIP: work to move to main
             if bin_code:
                 output_file.write(bin_code + "\n")
+                pc += 1
+
 
 
     labels = {}
@@ -143,12 +138,8 @@ def to_ab_binary(value: int, bits: int) -> str:
     """Converts an integer to A/B-format binary string of given length."""
     return bin(value & (2**bits - 1))[2:].zfill(bits).replace('0', 'A').replace('1', 'B')
 
-<<<<<<< HEAD
-def assemble(line):
-=======
 
 def assemble(line, pc=0, labels={}):
->>>>>>> 69ed584... WIP: work to move to main
     line = line.split("#")[0].strip()
     if not line:
         return None
@@ -156,12 +147,9 @@ def assemble(line, pc=0, labels={}):
 
     parts = line.replace(",", "").split()
     op_code = parts[0]
-<<<<<<< HEAD
-=======
    
     if op_code == "j":
         op_code = "jump"  # normalize alias
->>>>>>> 69ed584... WIP: work to move to main
 
 
     if op_code not in op_codes:
@@ -169,55 +157,7 @@ def assemble(line, pc=0, labels={}):
 
 
     try:
-        # ✅ R-Type: use shared opcode + func code
         if op_code in func_codes:
-<<<<<<< HEAD
-            rd, rs, rt = parts[1], parts[2], parts[3]
-            return (
-                op_codes[op_code] +
-                registers[rs] +
-                registers[rt] +
-                registers[rd] +
-                func_codes[op_code]
-            )
-
-        # ✅ I-Type memory/offset: lw, sw, li, mod
-        elif op_code in ["lw", "sw", "li", "mod"]:
-            rt = parts[1]
-            offset, rs = parts[2].replace(")", "").split("(")
-            return (
-                op_codes[op_code] +
-                registers[rs] +
-                registers[rt] +
-                to_ab_binary(int(offset), 10)
-            )
-
-        # ✅ I-Type: 3 operands (e.g., addi, beq, bne)
-        elif op_code in ["addi", "beq", "bne"]:
-            rt, rs, imm = parts[1], parts[2], parts[3]
-            return (
-                op_codes[op_code] +
-                registers[rs] +
-                registers[rt] +
-                to_ab_binary(int(imm), 10)
-            )
-
-        # ✅ I-Type: 1-register instructions (e.g., print P3)
-        elif op_code in ["print", "compzero", "compnotzero", "outputstr", "resetreg", "incr", "loop", "checkdiv"]:
-            rt = parts[1]
-            return (
-                op_codes[op_code] +
-                "AAAA" +  # placeholder for rs
-                registers[rt] +
-                "A" * 10  # unused immediate field
-            )
-
-        else:
-            raise ValueError(f"Unsupported instruction type: {op_code}")
-    except KeyError as e:
-        raise ValueError(f"Invalid register or syntax in line: {line}") from e
-    
-=======
             if op_code in ["powerTrip"] and len(parts) == 3:
                 rs, rt = parts[1], parts[2]
                 rd = "P0"
@@ -302,7 +242,6 @@ def assemble(line, pc=0, labels={}):
 
 
 
->>>>>>> 69ed584... WIP: work to move to main
 if __name__ == "__main__":
     # mips_file = sys.argv[1]
     interpret_line("program1.txt")
