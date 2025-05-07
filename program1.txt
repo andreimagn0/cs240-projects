@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-add P1, P2, P3
-addi P1, P2, 4
-sw P1, 4(P2)
-lw P0, 2(P1)
-=======
 
 fusionFlare P1, P2, P3
 crunch P4, P5, P6
@@ -28,4 +22,3 @@ reveal P1
 
 label4:
 wish P2, 7
->>>>>>> 69ed584... WIP: work to move to main

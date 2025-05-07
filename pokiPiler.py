@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 memoryAddress = 150
 tRegister = 1
 vars = dict()
@@ -297,4 +295,3 @@ if __name__ == "__main__":
 
     with open("output.asm", "w") as f_out:
         f_out.write(asm_output)
->>>>>>> 69ed584... WIP: work to move to main

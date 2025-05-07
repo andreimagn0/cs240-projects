@@ -1,16 +1,3 @@
-<<<<<<< HEAD
-addi, $t0, $zero, 5000
-addi, $t1, $zero, 5004
-addi, $t2, $zero, 5008
-addi $t3, $zero, 7
-sw $t3, 0($t0)
-addi $t4, $zero, 18
-sw $t4, 0($t1)
-addi $t5, $zero, 37
-sw $t5, 0($t2)
-sw $t6, 0($t0)
-
-=======
 chargeBeam P1, P0, 150
 chargeBeam P2, P0, 1
 spitUp P2, 0(P1)
@@ -43,4 +30,3 @@ ELSE_5:
 hypervoice "%d\n", i"
 ENDIF_3:
 LOOP_END_1:
->>>>>>> 69ed584... WIP: work to move to main
