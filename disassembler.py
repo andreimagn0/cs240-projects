@@ -103,48 +103,56 @@ def handle_lines(bin_file: str):
 
 def bin_to_mips(line, pc, label_map):
     mips = []
-    for i in range(0, len(line), 24):
-        bit_string = line[i:i+24]
-        if len(bit_string) != 24:
-            continue
 
-        opcode = bit_string[0:6]
+    if line.startswith("ABBAAA\""):  # string literal for hypervoice
+        mips.append(f'hypervoice {line[6:]}')
+        return mips
 
-        # R-Type
-        if opcode == r_type_opcode:
-            rs = bit_string[6:10]
-            rt = bit_string[10:14]
-            rd = bit_string[14:18]
-            func_code = bit_string[18:24]
-            instr = func_codes.get(func_code, "UNKNOWN_FUNC")
-            mips.append(f"{instr} {registers[rd]}, {registers[rs]}, {registers[rt]}")
+    if len(line) < 24:
+        mips.append(f"INVALID_LINE_TOO_SHORT: {line}")
+        return mips
 
-        # J-Type
-        elif opcode in ["ABAABA", "BABAAB"]:
-            address = bit_string[6:24]
-            mips.append(f"{op_codes[opcode]} {ab_to_int(address)}")  # Show decimal address
+    opcode = line[0:6]
+    rs = line[6:10]
+    rt = line[10:14]
+    rd = line[14:18]
+    func_code = line[18:24]
+    imm = line[14:24]
 
-        # I-Type
-        elif opcode in op_codes:
-            instr = op_codes[opcode]
-            rs = bit_string[6:10]
-            rt = bit_string[10:14]
-            imm = bit_string[14:24]
-            imm_val = ab_to_int(imm)
+    # R-type instruction
+    if opcode == r_type_opcode:
+        instr = rev_func_codes.get(func_code, "UNKNOWN_FUNC")
+        rs_reg = registers.get(rs, f"UNK({rs})")
+        rt_reg = registers.get(rt, f"UNK({rt})")
+        rd_reg = registers.get(rd, f"UNK({rd})")
+        mips.append(f"{instr} {rd_reg}, {rs_reg}, {rt_reg}")
+        return mips
 
-            # Single-register instructions
-            if instr in ["print", "resetreg", "incr", "compzero", "compnotzero", "outputstr", "loop", "checkdiv"]:
-                mips.append(f"{instr} {registers[rt]}")
+    # J-type (jump)
+    if opcode == "BABAAB":
+        address = ab_to_int(line[6:24])
+        label = label_map.get(address, str(address))
+        mips.append(f"teleport {label}")
+        return mips
 
-            # Memory format
-            elif instr in ["lw", "sw"]:
-                mips.append(f"{instr} {registers[rt]}, {imm_val}({registers[rs]})")
+    # I-type instruction
+    instr = rev_i_j_opcodes.get(opcode, "UNKNOWN")
+    rs_reg = registers.get(rs, f"UNK({rs})")
+    rt_reg = registers.get(rt, f"UNK({rt})")
+    imm_val = ab_to_int(imm)
 
-            # Standard I-type
-            else:
-                mips.append(f"{instr} {registers[rt]}, {registers[rs]}, {imm_val}")
-        else:
-            mips.append(f"UNKNOWN_OPCODE {opcode}")
+    if instr == "wish":
+        mips.append(f"{instr} {rt_reg}, {imm_val}")
+    elif instr in ["hypervoice", "reveal", "storedPower", "allySwitch", "healBell", "grow", "transform", "devolve", "evolve"]:
+        mips.append(f"{instr} {rt_reg}")
+    elif instr in ["ingrain", "spitUp"]:
+        mips.append(f"{instr} {rt_reg}, 0({rs_reg})")
+    elif instr in ["shadowSneak", "destinyBond"]:
+        target_pc = pc + 1 + imm_val
+        label = label_map.get(target_pc, str(imm_val))
+        mips.append(f"{instr} {rs_reg}, {rt_reg}, {label}")
+    else:
+        mips.append(f"{instr} {rt_reg}, {rs_reg}, {imm_val}")
 
     return mips
 
