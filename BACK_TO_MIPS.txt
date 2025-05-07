@@ -1,4 +1,22 @@
+<<<<<<< HEAD
 add P1, P2, P3
 addi P1, P2, 4
 sw P1, 4(P2)
 lw P0, 2(P1)
+=======
+fusionFlare P1, P2, P3
+crunch P4, P5, P6
+powerTrip P7, P8, P9
+metronome P12, P11, 693
+spitUp P13, 0(P14)
+ingrain P15, 0(P0)
+chargeBeam P2, P1, 42
+wish P3, 123
+shadowSneak P4, P5, label2
+destinyBond P6, P7, label3
+label2:
+hypervoice "Hello,world!\n"
+label3:
+reveal P1
+wish P2, 7
+>>>>>>> 69ed584... WIP: work to move to main
