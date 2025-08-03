@@ -1,10 +1,7 @@
-<<<<<<< HEAD
-a = 7;
-b = 18;
-c = 32;
-=======
+#include <stdio.h>
 
-    for (int i = 1; i == 101; i++) {
+int main() {
+    for (int i = 1; i <= 100; i++) {
         if (i % 3 == 0 && i % 5 == 0) {
             printf("FizzBuzz\n");
         }
@@ -19,4 +16,5 @@ c = 32;
             
         }
     }
->>>>>>> 69ed584... WIP: work to move to main
+  return 0;
+}
